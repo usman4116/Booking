@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "BookEase — Booking Platform"
+version = "1.0.0"
+id = "artifacts/booking-platform"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24348
+
+[services.development]
+run = "pnpm --filter @workspace/booking-platform run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/booking-platform", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/booking-platform/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24348"
+BASE_PATH = "/"

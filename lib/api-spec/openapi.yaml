@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: BookEase — Multi-Tenant Booking Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: public
+    description: Public booking endpoints (no auth)
+  - name: business
+    description: Business dashboard endpoints (auth required)
+  - name: admin
+    description: Platform admin endpoints
+
 paths:
+  # ─── Health ─────────────────────────────────────────────────────────────────
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +31,1971 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Business Onboarding ────────────────────────────────────────────────────
+  /v1/business/onboarding:
+    post:
+      operationId: onboardBusiness
+      tags: [business]
+      summary: Create and onboard a new business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessOnboardingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "409":
+          description: Business already exists for this user
+
+  # ─── Business Settings ──────────────────────────────────────────────────────
+  /v1/business:
+    get:
+      operationId: getBusinessSettings
+      tags: [business]
+      summary: Get business settings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+    patch:
+      operationId: updateBusinessSettings
+      tags: [business]
+      summary: Update business settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessSettingsUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  # ─── Locations ──────────────────────────────────────────────────────────────
+  /v1/business/locations:
+    get:
+      operationId: listLocations
+      tags: [business]
+      summary: List business locations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+    post:
+      operationId: createLocation
+      tags: [business]
+      summary: Create a location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  /v1/business/locations/{id}:
+    patch:
+      operationId: updateLocation
+      tags: [business]
+      summary: Update a location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  # ─── Staff Profiles ─────────────────────────────────────────────────────────
+  /v1/business/staff:
+    get:
+      operationId: listStaffProfiles
+      tags: [business]
+      summary: List staff profiles
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffProfile"
+    post:
+      operationId: createStaffProfile
+      tags: [business]
+      summary: Create a staff profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffProfileInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+
+  /v1/business/staff/{id}:
+    patch:
+      operationId: updateStaffProfile
+      tags: [business]
+      summary: Update a staff profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+    delete:
+      operationId: deleteStaffProfile
+      tags: [business]
+      summary: Deactivate a staff profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deactivated
+
+  # ─── Service Categories ─────────────────────────────────────────────────────
+  /v1/business/service-categories:
+    get:
+      operationId: listServiceCategories
+      tags: [business]
+      summary: List service categories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceCategory"
+    post:
+      operationId: createServiceCategory
+      tags: [business]
+      summary: Create a service category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceCategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceCategory"
+
+  /v1/business/service-categories/{id}:
+    patch:
+      operationId: updateServiceCategory
+      tags: [business]
+      summary: Update a service category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceCategoryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceCategory"
+    delete:
+      operationId: deleteServiceCategory
+      tags: [business]
+      summary: Delete a service category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Services ───────────────────────────────────────────────────────────────
+  /v1/business/services:
+    get:
+      operationId: listServices
+      tags: [business]
+      summary: List services
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+    post:
+      operationId: createService
+      tags: [business]
+      summary: Create a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+
+  /v1/business/services/{id}:
+    patch:
+      operationId: updateService
+      tags: [business]
+      summary: Update a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Service"
+    delete:
+      operationId: deleteService
+      tags: [business]
+      summary: Deactivate a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deactivated
+
+  /v1/business/services/{id}/staff:
+    get:
+      operationId: listServiceStaff
+      tags: [business]
+      summary: List staff assigned to a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffProfile"
+    post:
+      operationId: assignStaffToService
+      tags: [business]
+      summary: Assign a staff profile to a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffServiceAssignment"
+      responses:
+        "201":
+          description: Assigned
+
+  /v1/business/services/{id}/staff/{staffId}:
+    delete:
+      operationId: removeStaffFromService
+      tags: [business]
+      summary: Remove a staff profile from a service
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: staffId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+
+  # ─── Availability Rules ──────────────────────────────────────────────────────
+  /v1/business/availability-rules:
+    get:
+      operationId: listAvailabilityRules
+      tags: [business]
+      summary: List recurring availability rules
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityRule"
+    post:
+      operationId: createAvailabilityRule
+      tags: [business]
+      summary: Create a recurring availability rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityRule"
+
+  /v1/business/availability-rules/{id}:
+    patch:
+      operationId: updateAvailabilityRule
+      tags: [business]
+      summary: Update an availability rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityRuleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityRule"
+    delete:
+      operationId: deleteAvailabilityRule
+      tags: [business]
+      summary: Delete an availability rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Availability Exceptions ─────────────────────────────────────────────────
+  /v1/business/availability-exceptions:
+    get:
+      operationId: listAvailabilityExceptions
+      tags: [business]
+      summary: List availability exceptions
+      parameters:
+        - name: startsAfter
+          in: query
+          schema:
+            type: string
+        - name: endsBefore
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityException"
+    post:
+      operationId: createAvailabilityException
+      tags: [business]
+      summary: Create an availability exception
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvailabilityExceptionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityException"
+
+  /v1/business/availability-exceptions/{id}:
+    delete:
+      operationId: deleteAvailabilityException
+      tags: [business]
+      summary: Delete an availability exception
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Business Calendar ───────────────────────────────────────────────────────
+  /v1/business/calendar:
+    get:
+      operationId: getCalendar
+      tags: [business]
+      summary: Get bookings calendar view
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            description: "YYYY-MM-DD date (returns that day's bookings)"
+        - name: view
+          in: query
+          schema:
+            type: string
+            enum: [day, week]
+            default: day
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarView"
+
+  # ─── Bookings ────────────────────────────────────────────────────────────────
+  /v1/business/bookings:
+    get:
+      operationId: listBookings
+      tags: [business]
+      summary: List bookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: startsAfter
+          in: query
+          schema:
+            type: string
+        - name: startsBefore
+          in: query
+          schema:
+            type: string
+        - name: staffProfileId
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingListPage"
+    post:
+      operationId: createManualBooking
+      tags: [business]
+      summary: Create a manual booking (phone/walk-in)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualBookingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /v1/business/bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [business]
+      summary: Get booking details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    patch:
+      operationId: updateBooking
+      tags: [business]
+      summary: Update booking notes or internal fields
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /v1/business/bookings/{id}/status:
+    post:
+      operationId: updateBookingStatus
+      tags: [business]
+      summary: Transition booking status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingStatusInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  # ─── Customers ───────────────────────────────────────────────────────────────
+  /v1/business/customers:
+    get:
+      operationId: listCustomers
+      tags: [business]
+      summary: Search customers
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerListPage"
+
+  /v1/business/customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [business]
+      summary: Get customer details and booking history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+
+  # ─── Analytics / Summary ─────────────────────────────────────────────────────
+  /v1/business/analytics/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [business]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  # ─── Public Endpoints ────────────────────────────────────────────────────────
+  /public/businesses/{slug}:
+    get:
+      operationId: getPublicBusiness
+      tags: [public]
+      summary: Get public business info
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicBusiness"
+        "404":
+          description: Business not found
+
+  /public/businesses/{slug}/services:
+    get:
+      operationId: listPublicServices
+      tags: [public]
+      summary: List active public services
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicService"
+
+  /public/businesses/{slug}/staff:
+    get:
+      operationId: listPublicStaff
+      tags: [public]
+      summary: List active public staff profiles
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicStaffProfile"
+
+  /public/businesses/{slug}/availability:
+    get:
+      operationId: getPublicAvailability
+      tags: [public]
+      summary: Get available appointment slots
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: serviceId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: staffProfileId
+          in: query
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            description: "YYYY-MM-DD"
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            description: "YYYY-MM-DD (default: startDate + 13 days)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+
+  /public/businesses/{slug}/bookings:
+    post:
+      operationId: createPublicBooking
+      tags: [public]
+      summary: Create a customer booking
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicBookingInput"
+      responses:
+        "201":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicBookingConfirmation"
+        "409":
+          description: Time slot no longer available
+
+  /public/manage/{token}:
+    get:
+      operationId: getManagedBooking
+      tags: [public]
+      summary: View a booking via management token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagedBooking"
+        "401":
+          description: Invalid or expired token
+
+  /public/manage/{token}/cancel:
+    post:
+      operationId: cancelManagedBooking
+      tags: [public]
+      summary: Cancel a booking via management token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingCancellationInput"
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagedBooking"
+
+  # ─── Admin ──────────────────────────────────────────────────────────────────
+  /v1/admin/businesses:
+    get:
+      operationId: listAdminBusinesses
+      tags: [admin]
+      summary: List all businesses (platform admin)
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBusinessListPage"
+
+  /v1/admin/businesses/{id}:
+    get:
+      operationId: getAdminBusiness
+      tags: [admin]
+      summary: Get business detail (platform admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminBusinessDetail"
+
+  /v1/admin/businesses/{id}/suspend:
+    post:
+      operationId: suspendBusiness
+      tags: [admin]
+      summary: Suspend a business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessActionInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /v1/admin/businesses/{id}/reactivate:
+    post:
+      operationId: reactivateBusiness
+      tags: [admin]
+      summary: Reactivate a suspended business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /v1/admin/metrics/summary:
+    get:
+      operationId: getAdminMetrics
+      tags: [admin]
+      summary: Get platform-wide metrics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMetrics"
+
 components:
   schemas:
+    # ─── Health ───────────────────────────────────────────────────────────────
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ─── Business ─────────────────────────────────────────────────────────────
+    Business:
+      type: object
+      required: [id, slug, name, businessType, status, timezone, currency, email, bookingPagePublished, bookingHorizonDays, minimumNoticeMinutes, cancellationNoticeMinutes, slotIncrementMinutes, createdAt]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        businessType:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, suspended, cancelled]
+        timezone:
+          type: string
+        currency:
+          type: string
+        email:
+          type: string
+        phoneE164:
+          type: ["string", "null"]
+        logoUrl:
+          type: ["string", "null"]
+        primaryColor:
+          type: ["string", "null"]
+        accentColor:
+          type: ["string", "null"]
+        bookingPagePublished:
+          type: boolean
+        bookingHorizonDays:
+          type: integer
+        minimumNoticeMinutes:
+          type: integer
+        cancellationNoticeMinutes:
+          type: integer
+        slotIncrementMinutes:
+          type: integer
+        onboardingStep:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BusinessOnboardingInput:
+      type: object
+      required: [name, slug, timezone, currency, email]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        businessType:
+          type: string
+          default: salon
+        timezone:
+          type: string
+        currency:
+          type: string
+          default: GBP
+        email:
+          type: string
+        phoneE164:
+          type: string
+
+    BusinessSettingsUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        email:
+          type: string
+        phoneE164:
+          type: string
+        timezone:
+          type: string
+        currency:
+          type: string
+        logoUrl:
+          type: string
+        primaryColor:
+          type: string
+        accentColor:
+          type: string
+        bookingPagePublished:
+          type: boolean
+        bookingHorizonDays:
+          type: integer
+        minimumNoticeMinutes:
+          type: integer
+        cancellationNoticeMinutes:
+          type: integer
+        slotIncrementMinutes:
+          type: integer
+
+    BusinessActionInput:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+
+    # ─── Location ─────────────────────────────────────────────────────────────
+    Location:
+      type: object
+      required: [id, businessId, name, countryCode, isPrimary, isActive, isVirtual, createdAt]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        name:
+          type: string
+        addressLine1:
+          type: ["string", "null"]
+        addressLine2:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        region:
+          type: ["string", "null"]
+        postalCode:
+          type: ["string", "null"]
+        countryCode:
+          type: string
+        phoneE164:
+          type: ["string", "null"]
+        isPrimary:
+          type: boolean
+        isActive:
+          type: boolean
+        isVirtual:
+          type: boolean
+        publicInstructions:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LocationInput:
+      type: object
+      required: [name, countryCode]
+      properties:
+        name:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        region:
+          type: string
+        postalCode:
+          type: string
+        countryCode:
+          type: string
+        phoneE164:
+          type: string
+        isPrimary:
+          type: boolean
+        isVirtual:
+          type: boolean
+        publicInstructions:
+          type: string
+
+    LocationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        city:
+          type: string
+        region:
+          type: string
+        postalCode:
+          type: string
+        phoneE164:
+          type: string
+        isActive:
+          type: boolean
+        publicInstructions:
+          type: string
+
+    # ─── Staff Profile ────────────────────────────────────────────────────────
+    StaffProfile:
+      type: object
+      required: [id, businessId, displayName, isActive, isPublic, displayOrder, createdAt]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        locationId:
+          type: ["string", "null"]
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    StaffProfileInput:
+      type: object
+      required: [displayName]
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: string
+        photoUrl:
+          type: string
+        color:
+          type: string
+        locationId:
+          type: string
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    StaffProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: string
+        photoUrl:
+          type: string
+        color:
+          type: string
+        locationId:
+          type: string
+        isActive:
+          type: boolean
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    StaffServiceAssignment:
+      type: object
+      required: [staffProfileId]
+      properties:
+        staffProfileId:
+          type: string
+
+    # ─── Service Category ─────────────────────────────────────────────────────
+    ServiceCategory:
+      type: object
+      required: [id, businessId, name, displayOrder, isActive]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        displayOrder:
+          type: integer
+        isActive:
+          type: boolean
+
+    ServiceCategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        displayOrder:
+          type: integer
+
+    ServiceCategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        displayOrder:
+          type: integer
+        isActive:
+          type: boolean
+
+    # ─── Service ──────────────────────────────────────────────────────────────
+    Service:
+      type: object
+      required: [id, businessId, name, durationMinutes, prepBufferMinutes, cleanupBufferMinutes, priceMinor, currency, isActive, isPublic, displayOrder, createdAt]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        locationId:
+          type: ["string", "null"]
+        categoryId:
+          type: ["string", "null"]
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        durationMinutes:
+          type: integer
+        prepBufferMinutes:
+          type: integer
+        cleanupBufferMinutes:
+          type: integer
+        priceMinor:
+          type: integer
+        currency:
+          type: string
+        isActive:
+          type: boolean
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+        assignedStaff:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffProfile"
+        createdAt:
+          type: string
+
+    ServiceInput:
+      type: object
+      required: [name, durationMinutes, priceMinor, currency]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        categoryId:
+          type: string
+        locationId:
+          type: string
+        durationMinutes:
+          type: integer
+        prepBufferMinutes:
+          type: integer
+          default: 0
+        cleanupBufferMinutes:
+          type: integer
+          default: 0
+        priceMinor:
+          type: integer
+        currency:
+          type: string
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    ServiceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        categoryId:
+          type: string
+        durationMinutes:
+          type: integer
+        prepBufferMinutes:
+          type: integer
+        cleanupBufferMinutes:
+          type: integer
+        priceMinor:
+          type: integer
+        isActive:
+          type: boolean
+        isPublic:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    # ─── Availability Rule ────────────────────────────────────────────────────
+    AvailabilityRule:
+      type: object
+      required: [id, businessId, dayOfWeek, localStartTime, localEndTime, effectiveFrom, isActive]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        locationId:
+          type: ["string", "null"]
+        staffProfileId:
+          type: ["string", "null"]
+        staffDisplayName:
+          type: ["string", "null"]
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        localStartTime:
+          type: string
+          description: "HH:MM"
+        localEndTime:
+          type: string
+          description: "HH:MM"
+        effectiveFrom:
+          type: string
+          description: "YYYY-MM-DD"
+        effectiveUntil:
+          type: ["string", "null"]
+          description: "YYYY-MM-DD"
+        isActive:
+          type: boolean
+
+    AvailabilityRuleInput:
+      type: object
+      required: [dayOfWeek, localStartTime, localEndTime, effectiveFrom]
+      properties:
+        staffProfileId:
+          type: string
+        locationId:
+          type: string
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        localStartTime:
+          type: string
+        localEndTime:
+          type: string
+        effectiveFrom:
+          type: string
+        effectiveUntil:
+          type: string
+
+    AvailabilityRuleUpdate:
+      type: object
+      properties:
+        localStartTime:
+          type: string
+        localEndTime:
+          type: string
+        effectiveUntil:
+          type: string
+        isActive:
+          type: boolean
+
+    # ─── Availability Exception ───────────────────────────────────────────────
+    AvailabilityException:
+      type: object
+      required: [id, businessId, exceptionType, startsAt, endsAt, createdAt]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        locationId:
+          type: ["string", "null"]
+        staffProfileId:
+          type: ["string", "null"]
+        staffDisplayName:
+          type: ["string", "null"]
+        exceptionType:
+          type: string
+          enum: [closed, open_override, break, leave, manual_block]
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        reason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AvailabilityExceptionInput:
+      type: object
+      required: [exceptionType, startsAt, endsAt]
+      properties:
+        staffProfileId:
+          type: string
+        locationId:
+          type: string
+        exceptionType:
+          type: string
+          enum: [closed, open_override, break, leave, manual_block]
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        reason:
+          type: string
+
+    # ─── Bookings ─────────────────────────────────────────────────────────────
+    Booking:
+      type: object
+      required: [id, publicReference, businessId, status, source, startsAt, endsAt, serviceNameSnapshot, staffNameSnapshot, priceMinorSnapshot, currencySnapshot, createdAt]
+      properties:
+        id:
+          type: string
+        publicReference:
+          type: string
+        businessId:
+          type: string
+        locationId:
+          type: ["string", "null"]
+        customerId:
+          type: string
+        customerDisplayName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        serviceId:
+          type: string
+        serviceName:
+          type: string
+        staffProfileId:
+          type: ["string", "null"]
+        staffDisplayName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [confirmed, checked_in, completed, cancelled_by_customer, cancelled_by_business, no_show, rescheduled]
+        source:
+          type: string
+          enum: [online, phone, walk_in, admin]
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        customerNote:
+          type: ["string", "null"]
+        internalNote:
+          type: ["string", "null"]
+        serviceNameSnapshot:
+          type: string
+        staffNameSnapshot:
+          type: ["string", "null"]
+        locationNameSnapshot:
+          type: ["string", "null"]
+        priceMinorSnapshot:
+          type: integer
+        currencySnapshot:
+          type: string
+        createdAt:
+          type: string
+
+    BookingListPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        nextCursor:
+          type: ["string", "null"]
+        total:
+          type: integer
+
+    ManualBookingInput:
+      type: object
+      required: [serviceId, staffProfileId, startsAt, customerName, customerEmail]
+      properties:
+        serviceId:
+          type: string
+        staffProfileId:
+          type: string
+        locationId:
+          type: string
+        startsAt:
+          type: string
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        customerNote:
+          type: string
+        internalNote:
+          type: string
+        source:
+          type: string
+          enum: [phone, walk_in, admin]
+          default: admin
+
+    BookingUpdate:
+      type: object
+      properties:
+        internalNote:
+          type: string
+        customerNote:
+          type: string
+
+    BookingStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [checked_in, completed, cancelled_by_business, no_show]
+        reason:
+          type: string
+
+    BookingCancellationInput:
+      type: object
+      properties:
+        reason:
+          type: string
+
+    CalendarView:
+      type: object
+      required: [date, view, bookings]
+      properties:
+        date:
+          type: string
+        view:
+          type: string
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    # ─── Customers ────────────────────────────────────────────────────────────
+    Customer:
+      type: object
+      required: [id, businessId, displayName, email, createdAt]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        phoneE164:
+          type: ["string", "null"]
+        bookingCount:
+          type: integer
+        lastBookingAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CustomerDetail:
+      type: object
+      required: [id, businessId, displayName, email, createdAt, bookings]
+      properties:
+        id:
+          type: string
+        businessId:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        phoneE164:
+          type: ["string", "null"]
+        internalNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    CustomerListPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Customer"
+        nextCursor:
+          type: ["string", "null"]
+        total:
+          type: integer
+
+    # ─── Analytics ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [todayBookings, upcomingBookings, totalCustomers, activeServices, activeStaff, monthBookings, recentBookings]
+      properties:
+        todayBookings:
+          type: integer
+        upcomingBookings:
+          type: integer
+        totalCustomers:
+          type: integer
+        activeServices:
+          type: integer
+        activeStaff:
+          type: integer
+        monthBookings:
+          type: integer
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    # ─── Public Schemas ───────────────────────────────────────────────────────
+    PublicBusiness:
+      type: object
+      required: [slug, name, timezone, currency, bookingPagePublished]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        timezone:
+          type: string
+        currency:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        primaryColor:
+          type: ["string", "null"]
+        accentColor:
+          type: ["string", "null"]
+        bookingPagePublished:
+          type: boolean
+        minimumNoticeMinutes:
+          type: integer
+        cancellationNoticeMinutes:
+          type: integer
+        bookingHorizonDays:
+          type: integer
+
+    PublicService:
+      type: object
+      required: [id, name, durationMinutes, priceMinor, currency]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        categoryName:
+          type: ["string", "null"]
+        durationMinutes:
+          type: integer
+        priceMinor:
+          type: integer
+        currency:
+          type: string
+        displayOrder:
+          type: integer
+
+    PublicStaffProfile:
+      type: object
+      required: [id, displayName]
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        displayOrder:
+          type: integer
+
+    AvailabilitySlot:
+      type: object
+      required: [startsAt, endsAt]
+      properties:
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        staffProfileId:
+          type: ["string", "null"]
+        staffDisplayName:
+          type: ["string", "null"]
+
+    AvailabilityResponse:
+      type: object
+      required: [slots, timezone]
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/AvailabilitySlot"
+        timezone:
+          type: string
+        serviceId:
+          type: string
+        serviceDurationMinutes:
+          type: integer
+
+    PublicBookingInput:
+      type: object
+      required: [serviceId, startsAt, customerName, customerEmail, idempotencyKey]
+      properties:
+        serviceId:
+          type: string
+        staffProfileId:
+          type: string
+        locationId:
+          type: string
+        startsAt:
+          type: string
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        customerNote:
+          type: string
+        customerTimezone:
+          type: string
+        idempotencyKey:
+          type: string
+
+    PublicBookingConfirmation:
+      type: object
+      required: [publicReference, serviceName, staffDisplayName, startsAt, endsAt, managementUrl]
+      properties:
+        publicReference:
+          type: string
+        serviceName:
+          type: string
+        staffDisplayName:
+          type: ["string", "null"]
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        locationName:
+          type: ["string", "null"]
+        locationAddress:
+          type: ["string", "null"]
+        managementUrl:
+          type: string
+
+    ManagedBooking:
+      type: object
+      required: [publicReference, businessName, serviceName, startsAt, endsAt, status, canCancel]
+      properties:
+        publicReference:
+          type: string
+        businessName:
+          type: string
+        serviceName:
+          type: string
+        staffDisplayName:
+          type: ["string", "null"]
+        startsAt:
+          type: string
+        endsAt:
+          type: string
+        timezone:
+          type: string
+        status:
+          type: string
+        canCancel:
+          type: boolean
+        locationName:
+          type: ["string", "null"]
+        locationAddress:
+          type: ["string", "null"]
+        priceMinor:
+          type: integer
+        currency:
+          type: string
+
+    # ─── Admin Schemas ────────────────────────────────────────────────────────
+    AdminBusinessDetail:
+      type: object
+      required: [id, slug, name, status, email, timezone, bookingCount, createdAt]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+        email:
+          type: string
+        timezone:
+          type: string
+        bookingCount:
+          type: integer
+        activeStaff:
+          type: integer
+        activeServices:
+          type: integer
+        bookingPagePublished:
+          type: boolean
+        createdAt:
+          type: string
+
+    AdminBusinessListPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminBusinessDetail"
+        nextCursor:
+          type: ["string", "null"]
+        total:
+          type: integer
+
+    AdminMetrics:
+      type: object
+      required: [totalBusinesses, activeBusinesses, totalBookingsAllTime, bookingsThisMonth]
+      properties:
+        totalBusinesses:
+          type: integer
+        activeBusinesses:
+          type: integer
+        totalBookingsAllTime:
+          type: integer
+        bookingsThisMonth:
+          type: integer
+        draftBusinesses:
+          type: integer
+        suspendedBusinesses:
+          type: integer
