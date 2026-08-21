@@ -68,7 +68,7 @@ export function CustomersPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-16"><LoadingSpinner /></div>
           ) : customers.length === 0 ? (
-            <EmptyState icon={<Search className="w-8 h-8" />} title="No customers found" description={debouncedSearch ? 'Try a different search' : 'Customers appear here after their first booking'} className="py-16" />
+            <EmptyState icon={Search} title="No customers found" description={debouncedSearch ? 'Try a different search' : 'Customers appear here after their first booking'} className="py-16" />
           ) : (
             customers.map(c => (
               <div

@@ -100,7 +100,7 @@ export function BookingsPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-16"><LoadingSpinner /></div>
           ) : filtered.length === 0 ? (
-            <EmptyState icon={<Calendar className="w-8 h-8" />} title="No bookings" description="Bookings will appear here" className="py-16" />
+            <EmptyState icon={Calendar} title="No bookings" description="Bookings will appear here" className="py-16" />
           ) : (
             filtered.map(b => {
               const statusInfo = STATUS_BADGE[b.status] ?? { label: b.status, className: 'bg-muted text-muted-foreground' };

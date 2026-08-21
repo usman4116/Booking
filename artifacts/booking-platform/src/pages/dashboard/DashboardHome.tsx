@@ -67,7 +67,7 @@ export function DashboardHome() {
           <CardContent className="p-0">
             {!data?.recentBookings?.length ? (
               <EmptyState
-                icon={<Calendar className="w-8 h-8" />}
+                icon={Calendar}
                 title="No bookings yet"
                 description="Bookings will appear here once customers start booking"
                 className="py-12"
