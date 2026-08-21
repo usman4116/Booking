@@ -28,8 +28,8 @@ export const businesses = pgTable("businesses", {
   cancellationNoticeMinutes: integer("cancellation_notice_minutes").notNull().default(120),
   slotIncrementMinutes: integer("slot_increment_minutes").notNull().default(15),
   onboardingStep: text("onboarding_step"),
-  // The Clerk user ID of the owner
-  ownerClerkId: text("owner_clerk_id").notNull(),
+  // The Replit user ID of the owner (from usersTable)
+  ownerUserId: text("owner_user_id").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

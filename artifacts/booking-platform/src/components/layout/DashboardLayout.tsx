@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { UserButton } from '@clerk/react';
+import { useAuth } from '@workspace/replit-auth-web';
 import {
   LayoutDashboard,
   Calendar,
@@ -12,6 +12,7 @@ import {
   Settings,
   Menu,
   X,
+  LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,120 +34,99 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+
+  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || 'Account' : 'Account';
+  const initials = user?.firstName?.[0] ?? user?.email?.[0]?.toUpperCase() ?? '?';
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Mobile header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-sidebar border-b border-sidebar-border">
-        <div className="flex items-center justify-between px-4 h-16">
-          <Link href="/dashboard" className="text-xl font-bold text-sidebar-primary">
-            BookEase
-          </Link>
+    <div className="min-h-screen bg-background flex">
+      {/* Sidebar */}
+      <aside className={cn(
+        'fixed inset-y-0 left-0 z-50 w-60 bg-sidebar flex flex-col transition-transform duration-200',
+        'lg:translate-x-0 lg:static',
+        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+      )}>
+        {/* Logo */}
+        <div className="flex items-center gap-3 px-5 py-5 border-b border-sidebar-border">
+          <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center flex-shrink-0">
+            <span className="text-accent-foreground font-bold text-sm">B</span>
+          </div>
+          <span className="text-sidebar-foreground font-semibold text-lg">BookEase</span>
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-sidebar-foreground"
+            className="ml-auto lg:hidden text-sidebar-foreground/60 hover:text-sidebar-foreground"
+            onClick={() => setMobileMenuOpen(false)}
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <X className="w-5 h-5" />
           </button>
         </div>
-      </div>
 
-      {/* Sidebar - Desktop */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-60 lg:flex-col">
-        <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-sidebar px-6 pb-4">
-          <div className="flex h-16 shrink-0 items-center">
-            <Link href="/dashboard" className="text-2xl font-bold text-sidebar-primary">
-              BookEase
-            </Link>
+        {/* Nav */}
+        <nav className="flex-1 px-3 py-4 space-y-0.5">
+          {navigation.map((item) => {
+            const active = location === item.href || (item.href !== '/dashboard' && location.startsWith(item.href));
+            return (
+              <Link key={item.name} href={item.href}>
+                <a className={cn(
+                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
+                )}>
+                  <item.icon className="w-4 h-4 flex-shrink-0" />
+                  {item.name}
+                </a>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User */}
+        <div className="px-3 py-4 border-t border-sidebar-border">
+          <div className="flex items-center gap-3 px-3 py-2">
+            <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-accent-foreground text-sm font-semibold flex-shrink-0">
+              {user?.profileImageUrl
+                ? <img src={user.profileImageUrl} alt={displayName} className="w-8 h-8 rounded-full object-cover" />
+                : initials
+              }
+            </div>
+            <span className="text-sidebar-foreground text-sm font-medium truncate flex-1">{displayName}</span>
+            <button
+              onClick={logout}
+              className="text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
-          <nav className="flex flex-1 flex-col">
-            <ul className="flex flex-1 flex-col gap-y-7">
-              <li>
-                <ul className="space-y-1">
-                  {navigation.map((item) => {
-                    const isActive = location === item.href || location.startsWith(item.href + '/');
-                    return (
-                      <li key={item.name}>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            'group flex gap-x-3 rounded-md px-3 py-2 text-sm font-medium leading-6 transition-colors',
-                            isActive
-                              ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                              : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
-                          )}
-                        >
-                          <item.icon className="h-5 w-5 shrink-0" />
-                          {item.name}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-              <li className="mt-auto">
-                <div className="flex items-center gap-x-4 px-3 py-3">
-                  <UserButton
-                    appearance={{
-                      elements: {
-                        avatarBox: 'w-10 h-10',
-                      },
-                    }}
-                  />
-                </div>
-              </li>
-            </ul>
-          </nav>
         </div>
       </aside>
 
-      {/* Mobile sidebar */}
+      {/* Mobile overlay */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50">
-          <div className="fixed inset-0 bg-background/80" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-sidebar">
-            <div className="flex h-16 items-center justify-between px-6">
-              <Link href="/dashboard" className="text-2xl font-bold text-sidebar-primary">
-                BookEase
-              </Link>
-              <button onClick={() => setMobileMenuOpen(false)} className="text-sidebar-foreground">
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-            <nav className="px-6 pt-4">
-              <ul className="space-y-1">
-                {navigation.map((item) => {
-                  const isActive = location === item.href || location.startsWith(item.href + '/');
-                  return (
-                    <li key={item.name}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={cn(
-                          'group flex gap-x-3 rounded-md px-3 py-2 text-sm font-medium leading-6 transition-colors',
-                          isActive
-                            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
-                        )}
-                      >
-                        <item.icon className="h-5 w-5 shrink-0" />
-                        {item.name}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </aside>
-        </div>
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
       )}
 
       {/* Main content */}
-      <main className="lg:pl-60 pt-16 lg:pt-0">
-        <div className="px-4 py-8 sm:px-6 lg:px-8">
-          {children}
+      <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
+        {/* Mobile top bar */}
+        <div className="lg:hidden sticky top-0 z-30 flex items-center gap-4 px-4 py-3 bg-background border-b">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="text-foreground/60 hover:text-foreground"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-semibold text-foreground">BookEase</span>
         </div>
-      </main>
+
+        <main className="flex-1 p-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

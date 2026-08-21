@@ -13,7 +13,7 @@ import {
   bookings,
 } from "@workspace/db";
 import { eq, and, gte, lte, ilike, desc, sql } from "drizzle-orm";
-import { requireAuth, requireBusiness } from "../lib/auth";
+import { requireAuth, requireBusiness } from "../lib/bizAuth";
 import { generateId } from "../lib/ids";
 
 const router = Router();
@@ -27,7 +27,7 @@ router.post("/v1/business/onboarding", async (req, res) => {
   const existing = await db
     .select({ id: businesses.id })
     .from(businesses)
-    .where(eq(businesses.ownerClerkId, userId))
+    .where(eq(businesses.ownerUserId, userId))
     .limit(1);
   if (existing.length) return res.status(409).json({ error: "Business already exists for this account" });
 
@@ -40,7 +40,7 @@ router.post("/v1/business/onboarding", async (req, res) => {
     .insert(businesses)
     .values({
       id: generateId(),
-      ownerClerkId: userId,
+      ownerUserId: userId,
       name,
       slug: slug.toLowerCase(),
       businessType: businessType ?? "salon",

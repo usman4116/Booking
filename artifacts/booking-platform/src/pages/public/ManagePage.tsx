@@ -32,7 +32,7 @@ export function ManagePage() {
 
   const handleCancel = () => {
     cancelBooking.mutate(
-      { data: { token } },
+      { token, data: {} },
       {
         onSuccess: () => {
           toast.success('Booking cancelled successfully');
@@ -102,7 +102,7 @@ export function ManagePage() {
                 <div>
                   <p className="text-sm text-muted-foreground">Date</p>
                   <p className="font-medium">
-                    {format(parseISO(booking.dateTime), 'MMMM d, yyyy')}
+                    {format(parseISO(booking.startsAt), 'MMMM d, yyyy')}
                   </p>
                 </div>
               </div>
@@ -110,7 +110,7 @@ export function ManagePage() {
                 <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
                 <div>
                   <p className="text-sm text-muted-foreground">Time</p>
-                  <p className="font-medium">{format(parseISO(booking.dateTime), 'h:mm a')}</p>
+                  <p className="font-medium">{format(parseISO(booking.startsAt), 'h:mm a')}</p>
                 </div>
               </div>
             </div>

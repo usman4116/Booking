@@ -1,50 +1,83 @@
-import { type Request, type Response } from "express";
-import { getAuth } from "@clerk/express";
-import { db } from "@workspace/db";
-import { businesses } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import crypto from 'crypto';
+import type { AuthUser } from '@workspace/api-zod';
+import { db, sessionsTable } from '@workspace/db';
+import { eq } from 'drizzle-orm';
+import { type Request, type Response } from 'express';
+import * as client from 'openid-client';
 
-/** Require a valid Clerk session; returns userId or sends 401 */
-export function requireAuth(req: Request, res: Response): string | null {
-  const auth = getAuth(req);
-  if (!auth?.userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return null;
-  }
-  return auth.userId;
+export const ISSUER_URL = process.env.ISSUER_URL ?? 'https://replit.com/oidc';
+export const SESSION_COOKIE = 'sid';
+export const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
+
+export interface SessionData {
+  user: AuthUser;
+  access_token: string;
+  refresh_token?: string;
+  expires_at?: number;
 }
 
-/** Require that the authed user owns a business; returns the business or sends 401/404 */
-export async function requireBusiness(req: Request, res: Response) {
-  const userId = requireAuth(req, res);
-  if (!userId) return null;
+let oidcConfig: client.Configuration | null = null;
 
-  const [biz] = await db
+export async function getOidcConfig(): Promise<client.Configuration> {
+  if (!oidcConfig) {
+    oidcConfig = await client.discovery(
+      new URL(ISSUER_URL),
+      process.env.REPL_ID!,
+    );
+  }
+  return oidcConfig;
+}
+
+export async function createSession(data: SessionData): Promise<string> {
+  const sid = crypto.randomBytes(32).toString('hex');
+  await db.insert(sessionsTable).values({
+    sid,
+    sess: data as unknown as Record<string, unknown>,
+    expire: new Date(Date.now() + SESSION_TTL),
+  });
+  return sid;
+}
+
+export async function getSession(sid: string): Promise<SessionData | null> {
+  const [row] = await db
     .select()
-    .from(businesses)
-    .where(eq(businesses.ownerClerkId, userId))
-    .limit(1);
+    .from(sessionsTable)
+    .where(eq(sessionsTable.sid, sid));
 
-  if (!biz) {
-    res.status(404).json({ error: "No business found for this account" });
+  if (!row || row.expire < new Date()) {
+    if (row) await deleteSession(sid);
     return null;
   }
 
-  return biz;
+  return row.sess as unknown as SessionData;
 }
 
-/** Check if the authed user is a platform admin (simple env-var approach for MVP) */
-export function isAdmin(req: Request): boolean {
-  const auth = getAuth(req);
-  if (!auth?.userId) return false;
-  const adminIds = (process.env.ADMIN_CLERK_IDS ?? "").split(",").filter(Boolean);
-  return adminIds.includes(auth.userId);
+export async function updateSession(
+  sid: string,
+  data: SessionData,
+): Promise<void> {
+  await db
+    .update(sessionsTable)
+    .set({
+      sess: data as unknown as Record<string, unknown>,
+      expire: new Date(Date.now() + SESSION_TTL),
+    })
+    .where(eq(sessionsTable.sid, sid));
 }
 
-export function requireAdmin(req: Request, res: Response): boolean {
-  if (!isAdmin(req)) {
-    res.status(403).json({ error: "Forbidden" });
-    return false;
+export async function deleteSession(sid: string): Promise<void> {
+  await db.delete(sessionsTable).where(eq(sessionsTable.sid, sid));
+}
+
+export async function clearSession(res: Response, sid?: string): Promise<void> {
+  if (sid) await deleteSession(sid);
+  res.clearCookie(SESSION_COOKIE, { path: '/' });
+}
+
+export function getSessionId(req: Request): string | undefined {
+  const authHeader = req.headers['authorization'];
+  if (authHeader?.startsWith('Bearer ')) {
+    return authHeader.slice(7);
   }
-  return true;
+  return req.cookies?.[SESSION_COOKIE];
 }

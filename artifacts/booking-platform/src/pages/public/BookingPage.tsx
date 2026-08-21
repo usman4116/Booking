@@ -4,12 +4,12 @@ import { format, addDays, startOfWeek, parse } from 'date-fns';
 import { Check, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  useGetPublicBusinessInfo,
+  useGetPublicBusiness,
   useListPublicServices,
-  useListPublicStaffProfiles,
+  useListPublicStaff,
   useGetPublicAvailability,
   useCreatePublicBooking,
-  getGetPublicBusinessInfoQueryKey,
+  getGetPublicBusinessQueryKey,
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { PublicLayout } from '@/components/layout/PublicLayout';
@@ -29,13 +29,13 @@ export function BookingPage() {
   const slug = params.slug!;
   const queryClient = useQueryClient();
 
-  const { data: business, isLoading: businessLoading } = useGetPublicBusinessInfo(slug);
+  const { data: business, isLoading: businessLoading } = useGetPublicBusiness(slug);
   const { data: services, isLoading: servicesLoading } = useListPublicServices(slug);
-  const { data: staffProfiles, isLoading: staffLoading } = useListPublicStaffProfiles(slug);
+  const { data: staffProfiles, isLoading: staffLoading } = useListPublicStaff(slug);
 
   const [step, setStep] = useState<Step>('service');
-  const [selectedServiceId, setSelectedServiceId] = useState<number | null>(null);
-  const [selectedStaffId, setSelectedStaffId] = useState<number | null>(null);
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [customerName, setCustomerName] = useState('');
@@ -96,7 +96,7 @@ export function BookingPage() {
     }
   };
 
-  const handleStaffSelect = (staffId: number | null) => {
+  const handleStaffSelect = (staffId: string | null) => {
     setSelectedStaffId(staffId);
     setStep('datetime');
   };
@@ -114,14 +114,14 @@ export function BookingPage() {
     createBooking.mutate(
       {
         data: {
-          slug,
           serviceId: selectedServiceId,
-          staffId: selectedStaffId || undefined,
-          dateTime: `${selectedDate}T${selectedTime}`,
+           staffProfileId: selectedStaffId || undefined,
+           startsAt: new Date(`${selectedDate}T${selectedTime}`).toISOString(),
           customerName,
           customerEmail,
           customerPhone: customerPhone || undefined,
-          notes: notes || undefined,
+           customerNote: notes || undefined,
+           idempotencyKey: crypto.randomUUID(),
         },
       },
       {

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { businesses, bookings } from "@workspace/db";
 import { eq, ilike, desc, sql, and } from "drizzle-orm";
-import { requireAdmin } from "../lib/auth";
+import { requireAdmin } from "../lib/bizAuth";
 
 const router = Router();
 
