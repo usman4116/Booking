@@ -47,12 +47,11 @@ export function SettingsPage() {
   useEffect(() => {
     if (settings) {
       setBusinessName(settings.name);
-      setBusinessType(settings.type);
+       setBusinessType(settings.businessType);
       setSlug(settings.slug);
       setTimezone(settings.timezone);
-      setContactEmail(settings.contactEmail || '');
-      setContactPhone(settings.contactPhone || '');
-      setDescription(settings.description || '');
+       setContactEmail(settings.email || '');
+       setContactPhone(settings.phoneE164 || '');
     }
   }, [settings]);
 
@@ -63,11 +62,11 @@ export function SettingsPage() {
       {
         data: {
           name: businessName,
-          type: businessType,
+          businessType,
+          slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''),
           timezone,
-          contactEmail: contactEmail || undefined,
-          contactPhone: contactPhone || undefined,
-          description: description || undefined,
+          email: contactEmail,
+          phoneE164: contactPhone || undefined,
         },
       },
       {
@@ -203,8 +202,8 @@ export function SettingsPage() {
                   <div>
                     <Label>Booking Page URL</Label>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-sm text-muted-foreground">bookease.app/book/</span>
-                      <code className="px-3 py-2 bg-muted rounded-md text-sm font-mono">{slug}</code>
+                      <span className="text-sm text-muted-foreground">{window.location.origin}/book/</span>
+                      <code className="px-3 py-2 bg-muted rounded-md text-sm font-mono">{slug || 'your-business-slug'}</code>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       Share this link with your customers to allow them to book appointments
@@ -214,7 +213,7 @@ export function SettingsPage() {
                     <Button
                       variant="outline"
                       onClick={() => {
-                        navigator.clipboard.writeText(`${window.location.origin}/book/${slug}`);
+                        navigator.clipboard.writeText(`${window.location.origin}/book/${encodeURIComponent(slug)}`);
                         toast.success('Booking page URL copied to clipboard');
                       }}
                     >

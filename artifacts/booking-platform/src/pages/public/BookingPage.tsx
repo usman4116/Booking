@@ -50,9 +50,10 @@ export function BookingPage() {
   const { data: availability } = useGetPublicAvailability(
     slug,
     {
-      date: selectedDate || '',
-      serviceId: selectedServiceId || 0,
-      staffId: selectedStaffId || undefined,
+      startDate: selectedDate || '',
+      serviceId: selectedServiceId || '',
+      staffProfileId: selectedStaffId || undefined,
+      endDate: selectedDate || '',
     },
     {
       query: {
@@ -66,7 +67,7 @@ export function BookingPage() {
   const groupedServices = useMemo(() => {
     if (!services) return {};
     return services.reduce((acc, service) => {
-      const category = service.category || 'General';
+     const category = service.categoryName || 'General';
       if (!acc[category]) acc[category] = [];
       acc[category].push(service);
       return acc;

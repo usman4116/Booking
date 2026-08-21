@@ -72,11 +72,12 @@ export function OnboardingPage() {
       {
         data: {
           name: businessName,
-          type: businessType,
+          businessType,
           slug,
           timezone,
-          contactEmail,
-          contactPhone: contactPhone || undefined,
+          currency: 'GBP',
+          email: contactEmail,
+          phoneE164: contactPhone || undefined,
         },
       },
       {
@@ -168,7 +169,7 @@ export function OnboardingPage() {
                 <div>
                   <Label htmlFor="slug">Booking Page URL *</Label>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">bookease.app/book/</span>
+                    <span className="text-sm text-muted-foreground">{window.location.origin}/book/</span>
                     <Input
                       id="slug"
                       value={slug}
